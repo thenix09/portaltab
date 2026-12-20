@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PixelReplay • Sprite studio</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body><header><h1><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#61f5ae" d="M0 2h6v2h4v2h4v2h4v4h-4v2h-4v2H6v2H0z"/><path fill="#081c15" d="M4 7h3v2h3v2H7v2H4z"/></svg>Pixel<span>Replay</span></h1><small id="saved"></small><button id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">Shortcuts</button><button id="exportPNG">Export PNG</button></header>
+<main>
+<section class="panel"><h2>Tools</h2><div id="tools"><button id="brush">Pencil</button><button id="erase">Eraser</button><button id="fill">Bucket</button><button id="pick">Picker</button></div>
+<h2>Palette</h2><div id="palette"></div><label><input type="color" id="color" value="#61f5ae"><b id="hex"></b> +</label>
+</section>
+<section class="board"><div class="row"><h2>Canvas</h2><small>16 × 16</small><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button><button id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"></button></div>
+<div id="grid" tabindex="0" role="application" aria-label="Pixel canvas. Arrow keys to move, space to paint."></div>
+<div class="row"><button id="lines" aria-pressed="true">Grid</button><small id="coord"></small><button id="clear">Clear board</button></div></section>
+<aside><section><h2>Preview</h2><div class="stage"><div id="mini" aria-hidden="true"></div></div><small id="count"></small></section>
+<section><h2>Time-lapse</h2><div id="speeds"><button>1×</button><button>2×</button><button>4×</button></div><progress aria-label="Playback progress" id="progress" value="0" max="1"></progress><button id="play">▶ Replay</button></section>
+<button id="demo">Load sample</button></aside>
+</main><footer><span role="status" id="info"></span></footer><dialog aria-labelledby="helpTitle"><form method="dialog"><button>Close</button></form><h2 id="helpTitle">Shortcuts</h2>
+<p>Undo <kbd>Ctrl Z</kbd></p><p>Redo <kbd>Ctrl Y</kbd></p><p>Focus canvas <kbd>Tab</kbd></p><p>Move cursor <kbd>Arrow keys</kbd></p><p>Use tool <kbd>Space</kbd></p><small>On Mac, use Command instead of Ctrl.</small></dialog></body></html>
