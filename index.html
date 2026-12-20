@@ -1,15 +1,26 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PixelReplay • Sprite studio</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
-<body><header><h1><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#61f5ae" d="M0 2h6v2h4v2h4v2h4v4h-4v2h-4v2H6v2H0z"/><path fill="#081c15" d="M4 7h3v2h3v2H7v2H4z"/></svg>Pixel<span>Replay</span></h1><small id="saved"></small><button id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">Shortcuts</button><button id="exportPNG">Export PNG</button></header>
-<main>
-<section class="panel"><h2>Tools</h2><div id="tools"><button id="brush">Pencil</button><button id="erase">Eraser</button><button id="fill">Bucket</button><button id="pick">Picker</button></div>
-<h2>Palette</h2><div id="palette"></div><label><input type="color" id="color" value="#61f5ae"><b id="hex"></b> +</label>
-</section>
-<section class="board"><div class="row"><h2>Canvas</h2><small>16 × 16</small><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button><button id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"></button></div>
-<div id="grid" tabindex="0" role="application" aria-label="Pixel canvas. Arrow keys to move, space to paint."></div>
-<div class="row"><button id="lines" aria-pressed="true">Grid</button><small id="coord"></small><button id="clear">Clear board</button></div></section>
-<aside><section><h2>Preview</h2><div class="stage"><div id="mini" aria-hidden="true"></div></div><small id="count"></small></section>
-<section><h2>Time-lapse</h2><div id="speeds"><button>1×</button><button>2×</button><button>4×</button></div><progress aria-label="Playback progress" id="progress" value="0" max="1"></progress><button id="play">▶ Replay</button></section>
-<button id="demo">Load sample</button></aside>
-</main><footer><span role="status" id="info"></span></footer><dialog aria-labelledby="helpTitle"><form method="dialog"><button>Close</button></form><h2 id="helpTitle">Shortcuts</h2>
-<p>Undo <kbd>Ctrl Z</kbd></p><p>Redo <kbd>Ctrl Y</kbd></p><p>Focus canvas <kbd>Tab</kbd></p><p>Move cursor <kbd>Arrow keys</kbd></p><p>Use tool <kbd>Space</kbd></p><small>On Mac, use Command instead of Ctrl.</small></dialog></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PortalTab · TheniX</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=3"><script defer src="app.js?v=3"></script></head>
+<body><svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="crimson" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 1.5 -.5 0 0  0 .04 .96 0 0  0 .14 .86 0 0  0 0 0 1 0"/></filter></svg>
+<div class="art"></div>
+<div class="brand">Cross-window physics
+<svg role="img" aria-label="TheniX" viewBox="0 0 630 112" preserveAspectRatio="none">
+<title>TheniX</title>
+<defs><linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#fffafa"/><stop offset=".36" stop-color="#fff4f4"/><stop offset=".64" stop-color="#bcaeae"/><stop offset="1" stop-color="#443638"/></linearGradient></defs>
+<g fill="url(#chrome)" fill-rule="evenodd">
+<path d="M0 1H116V25H73V111H44V25H0Z"/>
+<path d="M124 1H151V31H187Q225 31 225 68V111H198V69Q198 53 182 53H151V111H124Z"/>
+<path d="M341 79H262Q262 91 277 91H338V111H272Q235 111 235 74V68Q235 31 272 31H305Q341 31 341 66ZM262 63H315Q315 51 302 51H276Q262 51 262 63Z"/>
+<path d="M352 31H416Q454 31 454 68V111H427V69Q427 53 411 53H379V111H352Z"/>
+<path d="M467 1H494V22H467ZM467 31H494V111H467Z"/>
+<path d="M502 1H538L566 35L594 1H630L584 55L630 111H594L566 76L538 111H502L548 55Z"/>
+</g></svg></div><canvas id="space" aria-label="Drag in the field to launch the ball in that direction"></canvas>
+<header><h1><i></i>Portal<span>Tab</span></h1><small id="id"></small><b id="status" role="status">Solo</b><button id="help" aria-label="Setup guide">?</button></header>
+<main><div id="hint"></div><div class="dock">
+<button id="pair">⊞　Open second window</button><button id="launch">↗　Launch</button><button id="reset">↺　Reset ball</button>
+</div></main>
+<footer><div>Velocity<strong id="speed"></strong></div><div>Handoffs<strong id="hits"></strong></div></footer>
+<dialog><form method="dialog"><button>Close</button></form><h2>Connect two windows</h2>
+<p>Use a desktop browser at 100% zoom. Open a second window, then snap one left and one right or stack them vertically. Keep both visible on the same screen.</p>
+<p>The cyan edge marks the shared opening. Drag anywhere toward it and release. Longer drags launch faster. Launch aims automatically. Reset brings the ball here.</p>
+<p>If pop-ups are blocked, open this URL in another window in the same browser profile. Use two windows only.</p></dialog>
+</body></html>

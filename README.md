@@ -1,50 +1,49 @@
-# PixelReplay
+# PortalTab
 
-[Script Wars 2026 · Task 02](https://geekhaven-scriptwars-2026.vercel.app/tasks/pixel-replay)
+A two-window desktop physics sandbox for [Script Wars 2026 · Task 03](https://geekhaven-scriptwars-2026.vercel.app/tasks/portal-tab). Vanilla JavaScript, Canvas 2D and BroadcastChannel. No install or build required.
 
-Draw on a 16 × 16 DOM grid and replay your edits in order. The editor uses vanilla HTML, CSS and JavaScript with no dependencies or build step.
+![Solo field with a luminous ball and launch controls](solo.png)
 
-![PixelReplay with an emerald robot cat, palette, tools and live preview](studio.png)
+## Try a transfer
 
-## Try it
+1. Use HTTPS or run `python -m http.server 8000` here and open http://localhost:8000 in desktop Chromium. For GitHub Pages publish main from the root.
+2. Click **Open second window** or open the same URL in another window of the same browser profile. Use exactly two visible windows on one display at 100% zoom. On Windows snap them with Win + Left and Win + Right.
+3. Check for **Right portal** on the left and **Left portal** on the right. Red shows the usable span. If the HUD says Peer found, reduce the gap or overlap. Click **Launch** to aim at the shared edge.
+   If both windows still show Peer found, align their bottom edges and click **Set as left** in the left window only. Both windows switch to a shared bottom origin (y = −innerHeight), compensating for different toolbar heights. Click **Auto align** to restore desktop coordinates.
+4. Drag anywhere toward the target and release. The drag starts a new shot here. Each pixel of drag adds 4 px/s up to 1450 px/s. Try an angled shot, move a window lower and watch the opening adjust.
+5. For the bonus mode, stack the windows vertically and launch through the bottom edge. Close either window to return to solo play. **Reset ball** recalls the ball here without clearing the handoff counter.
 
-Open index.html or run `python -m http.server 8000` in this folder and visit http://localhost:8000. For GitHub Pages, publish the root of the main branch.
+| Left window | Right window |
+| --- | --- |
+| ![Right edge open](left.png) | ![Left edge open](right.png) |
 
-1. Choose **Load sample** to try the robot cat. Its dark background counts as painted pixels. Undo once to restore your previous image. Press **Replay** on the sample sprite. Switch to 4× mid-playback and press Stop to restore the finished image.
-2. Choose **Clear board** for a fresh time-lapse. Pick a swatch or custom color. Click, drag, or focus the canvas and use arrow keys and Space.
-3. Use **Bucket** for a four-direction flood fill, **Picker** to sample a color or **Eraser** to paint white. Hide the grid for a clean view.
-4. Undo with Ctrl+Z and redo with Ctrl+Y or Ctrl+Shift+Z. Command works too. Reload to resume with both stacks intact.
-5. **Export PNG** downloads a 512 × 512 image with a white background and no grid. Only the exporter uses an offscreen canvas. Each DOM pixel becomes a crisp 32 × 32 block.
+The screenshots were captured separately during playback.
 
-![A time-lapse in progress with editing controls locked](replay.png)
+## Q1 · What crosses the channel and how is height preserved?
 
-## Q1 · What exactly does a five-cell drag save?
-
-[paint and finish](app.js#L77-L92) record **one array per stroke**. Dragging the default mint pencil across the first five white cells produces this single entry in undoStack.
+In [app.js](app.js), send() adds the common fields to the payload from pass(). This example uses shortened UUIDs and a rightward shot.
 
 ```js
-[
-  {i: 0, before: '#ffffff', after: '#61f5ae'},
-  {i: 1, before: '#ffffff', after: '#61f5ae'},
-  {i: 2, before: '#ffffff', after: '#61f5ae'},
-  {i: 3, before: '#ffffff', after: '#61f5ae'},
-  {i: 4, before: '#ffffff', after: '#61f5ae'}
-]
+{
+  type: "pass", from: "A", box: {x:0,y:87,w:670,h:563},
+  version: 2, author: "A", owner: "B", hits: 1,
+  horizontal: true, sign: 1, depth: 2, across: 372.5,
+  vx: 520, vy: 0
+}
 ```
 
-The index is row × 16 + column, starting at zero. The grid handles pointer events centrally. Pointer capture keeps the drag connected outside the grid and trace interpolates between sampled positions. Release, cancellation, lost capture or window blur ends the stroke.
+bounds() estimates the side border as half the outer/inner width difference and the content top as screenY + outerHeight − innerHeight − border. Window decoration measurements are estimates and can vary with browser, zoom and OS.
 
-A Map keyed by index preserves first-visit order. The guard `if(stroke.has(i) || board[i]===c)return;` skips revisits and unchanged pixels. Backtracking cannot replace the original color. finish pushes the Map values together and clears redoStack only for a real change. [transfer](app.js#L93) moves an entire action between stacks and applies before for undo or after for redo.
+For a horizontal crossing, pass() adds the sender's content top to local y. With A at 87 and y at 285.5, across is 372.5 desktop CSS pixels. In receive(), B subtracts its own top of 95, yielding 277.5. Both positions represent the same desktop height. Moving B down another 40 pixels reduces its local y by 40. For vertical transfers the same formula uses desktop x. The entry axis starts one radius plus the residual depth inside the destination edge. Both velocity components are copied unchanged.
 
-## Q2 · Where does replay read from? What if speed changes or I clear?
+## Q2 · What prevents duplicate balls?
 
-[activeActions and replay](app.js#L201) read the current undoStack after the latest Clear marker. There is no separate permanent log. Clear marks the first changed cell with `clear: true` so the previous drawing stays undoable without appearing in the next time-lapse. Undoing Clear brings back its replay. Redo entries stay out until restored.
+frame() converts elapsed milliseconds into seconds, caps stalls at 60 ms and splits movement into steps of at most 8 ms. step() checks the radius, direction, connected edge and overlap. A miss reflects just the wall-normal velocity.
 
-- `queue = activeActions().flat()` preserves stroke order and first visits within each stroke. The display starts white. Each tick draws the next change on the grid and miniature without mutating board or the stacks.
-- setSpeed cancels the pending timeout and schedules the next tick at 65 / speed milliseconds. The position stays unchanged at 1×, 2× and 4×.
-- render disables Clear and the editing controls. The Clear handler also checks playing. Pointer edits and keyboard shortcuts are blocked during playback. Stop cancels the timer and renders the saved board.
-- save writes board, undoStack and redoStack to localStorage under pixelReplay.v1 after completed edits and history changes. Reloading mid-replay restores the committed artwork. Storage is local to this browser and origin.
+On a hit, pass() copies position and velocity, assigns the peer as owner and sets ball to null **before** posting. It increments the version and handoff count once. step() returns immediately and subsequent substeps skip an absent ball. receive() accepts only a newer (version, author) pair. Repeated packets are ignored, and the UUID breaks ties on concurrent resets. The TheniX lettering, AI-generated android and particles are decorative. Only the red edge transfers the ball.
 
-## Quick regression test
+## Discovery and recovery
 
-Clear, drag five cells, backtrack and release outside. Undo once to remove all five. Refresh, redo and then undo again. Paint a different cell and verify that Redo is unavailable. Fill the background, start replay, switch speeds and check that Clear stays disabled until playback finishes.
+A hello prompts a reply. Both windows send bounds every 250 ms and on resize. heartbeat() expires silent peers after 1450 ms, typically within 1.7 seconds including polling. disconnect() closes the portal and respawns a missing ball. dispose() announces departure, cancels the animation and heartbeat and closes the channel on beforeunload or pagehide. Browser suspension or heavy throttling can delay timers.
+
+Tested with two Chromium windows, horizontal and vertical transfers, unequal viewport origins, angled velocity, simulated heartbeat loss and pointer launch.
